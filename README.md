@@ -128,15 +128,26 @@ Data test: 1.680 gambar (Bali 450, Bima 330, Jawa 450, Sunda 450). Pembagian dat
 ![Grad-CAM](reports/mobilenetv2_gradcam_samples.png)
 
 ### Analisis
-_(tulis analisis kamu sendiri, contoh poin yang bisa dibahas:)_
-- Model mana yang lebih akurat dan berapa selisihnya?
-- Aksara mana yang paling sering tertukar (lihat confusion matrix), dan kenapa bentuknya mirip?
-- Apakah ada overfitting (lihat jarak kurva train dan validation)?
-- Trade-off ukuran model dan kecepatan inferensi (kolom Parameter dan ms/gambar).
-- Apa yang terlihat dari Grad-CAM: apakah model fokus pada goresan karakter atau pada latar?
+
+**1. Perbandingan akurasi.** Kedua model menghasilkan performa yang sangat tinggi dan hampir setara. Custom CNN sedikit lebih unggul dengan accuracy 98,75% dan F1-score macro 0,9883, sedangkan MobileNetV2 mendapat accuracy 98,57% dan F1-score 0,9863. Selisihnya hanya 0,18 poin persen, atau sekitar 3 gambar dari 1.680 data test. Selisih sekecil ini belum cukup untuk menyimpulkan bahwa satu model benar-benar lebih baik, tetapi menunjukkan bahwa transfer learning tidak memberi keuntungan berarti pada tugas ini. Kemungkinan penyebabnya, tugas ini relatif sederhana (4 kelas, gambar tulisan hitam di latar terang), sedangkan MobileNetV2 dilatih awalnya pada foto berwarna ImageNet yang karakteristiknya jauh berbeda.
+
+**2. Kelas yang sering tertukar.** Berdasarkan confusion matrix Custom CNN, kesalahan terbanyak adalah aksara **Bali yang diprediksi sebagai Jawa** (17 dari 450 gambar Bali), ditambah 3 gambar Sunda yang diprediksi Jawa. Hal ini masuk akal karena aksara Bali dan Jawa sama-sama turunan aksara Kawi, sehingga banyak karakternya memiliki lengkungan dan struktur yang mirip. Sebaliknya, aksara Bima hampir selalu dikenali dengan benar (recall 100% pada kedua model).
+
+**3. Overfitting.** Tidak terlihat overfitting yang parah. Pada MobileNetV2, akurasi train akhir sekitar 99,5% dan akurasi validasi terbaik 99,1%, dengan selisih di bawah 1%. Pada Custom CNN, akurasi train sekitar 99,4% dan validasi terbaik 98,3%. Augmentasi on-the-fly, dropout, dan EarlyStopping membantu menjaga model tetap general. Kurva validasi MobileNetV2 sempat naik-turun di awal training, tetapi stabil setelah fase fine-tuning.
+
+**4. Trade-off ukuran dan kecepatan.** Custom CNN jauh lebih efisien: jumlah parameternya 651 ribu, sekitar 4 kali lebih kecil dari MobileNetV2 (2,59 juta). Waktu prediksinya 8,35 ms per gambar, sekitar 2,5 kali lebih cepat dari MobileNetV2 (21,14 ms), dan waktu training-nya juga lebih singkat (12,1 vs 17,7 menit). Karena akurasinya setara, **Custom CNN adalah pilihan yang lebih tepat untuk aplikasi web ini**: lebih ringan dimuat dan lebih cepat merespons.
+
+**5. Hasil Grad-CAM.** Pada sebagian besar sampel, area yang diperhatikan model berada di sekitar goresan karakter, misalnya pada lengkungan aksara Bali dan garis vertikal aksara Jawa. Namun ada dua temuan penting:
+- Pada aksara Sunda, sebagian perhatian model juga jatuh ke area latar di sekitar karakter, bukan hanya pada goresannya.
+- Pada aksara Bima, heatmap tampak rata karena model sudah sangat yakin (probabilitas mendekati 100%), sehingga gradien yang dihasilkan hampir nol.
+
+**6. Keterbatasan.**
+- **Perbedaan gaya gambar antar kelas.** Setiap aksara dalam dataset berasal dari sumber dengan gaya foto berbeda: Bali berlatar abu-abu, Jawa ditulis dengan pensil tipis, dan Bima berukuran kecil di tengah gambar. Ada kemungkinan model ikut mempelajari gaya foto tersebut, bukan hanya bentuk hurufnya. Akibatnya, akurasi pada tulisan tangan baru dengan gaya berbeda bisa lebih rendah daripada hasil test.
+- **Closed-set classification.** Model hanya mengenal 4 kelas, sehingga gambar yang bukan aksara tetap dipaksa masuk ke salah satu kelas. Contohnya, saat diuji dengan foto wajah melalui kamera, model tetap memprediksi "Aksara Jawa" dengan keyakinan 77,2%.
+- **Saran pengembangan:** menambahkan kelas "bukan aksara", menerapkan batas keyakinan minimum untuk menolak input yang tidak dikenali, serta menyeragamkan gaya gambar (misalnya konversi ke hitam-putih dan normalisasi latar) sebelum training.
 
 ## 5. Live Demo
-🔗 _(isi link Streamlit Community Cloud)_
+🔗 _https://uap-ml-klasifikasi-aksara-daerahnurulistiqomah-g5fszjwrvfk2ysq.streamlit.app/_
 
 ### Fitur Web
 - Upload satu atau beberapa gambar sekaligus, atau ambil foto langsung dari kamera
