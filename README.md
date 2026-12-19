@@ -2,11 +2,11 @@
 ### Klasifikasi Tulisan Tangan Aksara Daerah Nusantara Menggunakan CNN dan MobileNetV2 Berbasis Web dengan Grad-CAM
 
 **Nama:** Nurul Istiqomah  
-**NIM:** _(isi NIM)_  
+**NIM:** _202310370311225_  
 **Kelas:** Machine Learning 7A  
 **Tema:** Culture
 
-🔗 **Live Demo:** _(isi link Streamlit setelah deploy)_
+🔗 **Live Demo:** _https://uap-ml-klasifikasi-aksara-daerahnurulistiqomah-g5fszjwrvfk2ysq.streamlit.app/_
 
 ---
 
