@@ -1,0 +1,19 @@
+# Dataset tidak di-upload (terlalu besar). Unduh dari Mendeley, lihat README.
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pdm-python
+.pdm-build/
+pdm.lock.bak
+.ipynb_checkpoints/
+
+# Sistem
+.DS_Store
+Thumbs.db
+
+# CATATAN: folder models/ dan reports/ SENGAJA tidak diabaikan,
+# karena web demo (Streamlit Cloud) butuh file model dan grafik hasil evaluasi.

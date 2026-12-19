@@ -1,0 +1,28 @@
+[project]
+name = "aksarascan-nusantara"
+version = "1.0.0"
+description = "Klasifikasi tulisan tangan aksara daerah Nusantara menggunakan CNN dan MobileNetV2 berbasis web dengan Grad-CAM"
+authors = [{ name = "Nurul Istiqomah" }]
+requires-python = ">=3.10,<3.13"
+readme = "README.md"
+dependencies = [
+    "tensorflow>=2.16,<2.23",
+    "streamlit>=1.40",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "matplotlib",
+    "seaborn",
+    "opencv-python-headless",
+    "pillow",
+    "tabulate",
+]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+prepare = "python -m src.prepare_data"
+train = "python -m src.train"
+evaluate = "python -m src.evaluate"
+app = "streamlit run app.py"

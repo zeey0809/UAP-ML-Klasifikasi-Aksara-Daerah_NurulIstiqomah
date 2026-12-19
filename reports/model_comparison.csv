@@ -1,0 +1,3 @@
+Model,Accuracy,Precision (macro),Recall (macro),F1-score (macro),Parameter,Waktu training (menit),Inferensi (ms/gambar)
+Custom CNN,0.9875,0.9886064151185961,0.9883333333333333,0.9882577941038692,651108,12.1,8.35
+MobileNetV2 (Transfer Learning),0.9857142857142858,0.9859567991176204,0.9866666666666668,0.9862700484771088,2586948,17.7,21.14
