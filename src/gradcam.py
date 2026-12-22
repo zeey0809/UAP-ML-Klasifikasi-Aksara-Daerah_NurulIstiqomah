@@ -5,15 +5,20 @@ import tensorflow as tf
 
 
 def make_gradcam_heatmap(model, img_batch, last_conv_name: str, class_index=None) -> np.ndarray:
-    """Menghasilkan heatmap 2D (0..1) untuk gambar pertama di batch."""
-    grad_model = tf.keras.Model(model.inputs, [model.get_layer(last_conv_name).output, model.output])
+    """Menghasilkan heatmap 2D (0..1) untuk gambar pertama di batch.
+
+    Skor kelas diambil dari LOGIT (sebelum softmax), sesuai paper Grad-CAM. Kalau memakai
+    probabilitas softmax, gradien hampir nol saat model sangat yakin (misal 100%) sehingga
+    heatmap menjadi kosong.
+    """
+    lapis_akhir = model.layers[-1]                      # Dense(..., activation="softmax")
+    grad_model = tf.keras.Model(model.inputs, [model.get_layer(last_conv_name).output, lapis_akhir.input])
     with tf.GradientTape() as tape:
-        conv_out, preds = grad_model(img_batch, training=False)
-        if isinstance(preds, (list, tuple)):
-            preds = preds[0]
+        conv_out, fitur = grad_model(img_batch, training=False)
+        logit = tf.matmul(fitur, lapis_akhir.kernel) + lapis_akhir.bias
         if class_index is None:
-            class_index = int(tf.argmax(preds[0]))
-        score = preds[:, class_index]
+            class_index = int(tf.argmax(logit[0]))
+        score = logit[:, class_index]
     grads = tape.gradient(score, conv_out)
     weights = tf.reduce_mean(grads, axis=(0, 1, 2))
     heatmap = tf.reduce_sum(conv_out[0] * weights, axis=-1)

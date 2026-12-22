@@ -187,8 +187,10 @@
       const lapis = model.getLayer(m.last_conv);
       const fitur = tf.model({ inputs: model.inputs, outputs: lapis.output });
       const kepala = model.layers.slice(model.layers.indexOf(lapis) + 1);
+      // bobot Dense terakhir, untuk menghitung logit (skor sebelum softmax) pada Grad-CAM
+      const [Wakhir, bAkhir] = kepala[kepala.length - 1].getWeights();
       tf.tidy(() => model.predict(tf.zeros([1, UKURAN, UKURAN, 3])));   // pemanasan
-      MODEL[m.kunci] = { ...m, model, fitur, kepala };
+      MODEL[m.kunci] = { ...m, model, fitur, kepala, Wakhir, bAkhir };
     }
     statusModel.classList.add("siap");
     teksStatus.textContent = `Model siap · berjalan di browser (${tf.getBackend()})`;
@@ -293,17 +295,18 @@
   function gradCam(m, x, kelas) {
     const peta = tf.tidy(() => {
       const A = m.fitur.predict(x);
+      // skor kelas = LOGIT (sebelum softmax), supaya peta tidak kosong saat model sangat yakin
       const fungsi = (a) => {
         let y = a;
-        for (const l of m.kepala) y = l.apply(y);
-        return y.gather([kelas], 1).sum();
+        for (const l of m.kepala.slice(0, -1)) y = l.apply(y);
+        return tf.matMul(y, m.Wakhir).add(m.bAkhir).gather([kelas], 1).sum();
       };
       const grad = tf.grad(fungsi)(A);
       const bobot = grad.mean([0, 1, 2]);
       let cam = A.squeeze([0]).mul(bobot).sum(-1).relu();
       const maks = cam.max();
       cam = cam.div(maks.add(1e-8));
-      return tf.image.resizeBilinear(cam.expandDims(-1), [UKURAN, UKURAN]).squeeze();
+      return tf.image.resizeBilinear(cam.expandDims(-1), [UKURAN, UKURAN], false, true).squeeze();   // half-pixel, sama seperti TF/OpenCV
     });
     const nilai = peta.dataSync(); const maks = Math.max(...nilai);
     peta.dispose();
