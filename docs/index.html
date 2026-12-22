@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AksaraScan · Pengenal Aksara Nusantara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Javanese&family=Noto+Sans+Balinese&family=Noto+Sans+Sundanese&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ navigasi ============ -->
+<nav class="nav" id="nav">
+  <a href="#atas" class="logo"><span class="logo-aksara">ꦲ</span>AksaraScan</a>
+  <div class="nav-link">
+    <a href="#coba">Coba</a>
+    <a href="#performa">Performa</a>
+    <a href="#aksara">Aksara</a>
+    <a href="#tentang">Tentang</a>
+  </div>
+</nav>
+
+<!-- ============ hero ============ -->
+<header class="hero" id="atas">
+  <div class="latar-aksara" id="latarAksara" aria-hidden="true"></div>
+  <div class="hero-isi">
+    <p class="kecil muncul" style="--d:.1s">Proyek Akhir Machine Learning &middot; Tema Budaya</p>
+    <h1 class="judul-hero" id="judulHero">AksaraScan</h1>
+    <p class="hero-sub muncul" style="--d:.9s">Unggah atau tulis sendiri satu karakter aksara daerah,
+      lalu lihat bagaimana model deep learning menebak jenisnya, lengkap dengan bagian goresan yang ia perhatikan.</p>
+    <div class="hero-tombol muncul" style="--d:1.1s">
+      <a href="#coba" class="tombol utama">Mulai mengenali</a>
+      <a href="#performa" class="tombol garis">Lihat performa model</a>
+    </div>
+    <div class="hero-chip muncul" style="--d:1.3s">
+      <span class="chip"><b class="aks">ᬅᬓ᭄ᬱᬭ</b>Aksara Bali</span><span class="chip"><b class="aks">Mbojo</b>Aksara Bima</span><span class="chip"><b class="aks">ꦲꦏ꧀ꦱꦫ</b>Aksara Jawa</span><span class="chip"><b class="aks">ᮃᮊ᮪ᮞᮛ</b>Aksara Sunda</span>
+    </div>
+  </div>
+  <a href="#coba" class="gulir" aria-label="Gulir ke bawah"><span></span></a>
+</header>
+
+<main>
+<!-- ============ coba ============ -->
+<section class="bagian" id="coba">
+  <div class="kepala-bagian ungkap">
+    <p class="kecil">01 &middot; Klasifikasi</p>
+    <h2>Coba kenali sebuah aksara</h2>
+  </div>
+
+  <div class="panel-coba ungkap">
+    <div class="kolom-input">
+      <div class="status-model" id="statusModel"><div class="status-jalur"><i class="status-isi"></i></div><span class="status-teks">Memuat model ke browser… 0%</span></div>
+      <div class="segmen" id="pilihModel" role="tablist">
+        
+        <button class="aktif" data-model="cnn">Custom CNN</button>
+        
+        <button class="" data-model="mobilenetv2">MobileNetV2</button>
+        
+        <button data-model="both">Bandingkan</button>
+        <span class="segmen-sorot"></span>
+      </div>
+
+      <div class="tab-input">
+        <button class="aktif" data-tab="unggah">Unggah gambar</button>
+        <button data-tab="tulis">Tulis sendiri</button>
+      </div>
+
+      <div class="isi-tab aktif" id="tab-unggah">
+        <label class="zona" id="zona">
+          <input type="file" id="inputFile" accept="image/*" hidden>
+          <svg viewBox="0 0 48 48" class="ikon-unggah"><path d="M24 32V12m0 0-8 8m8-8 8 8" /><path d="M10 30v6a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-6" /></svg>
+          <strong>Seret gambar ke sini</strong>
+          <span>atau klik untuk memilih file &middot; bisa juga tempel dengan Ctrl+V</span>
+        </label>
+        <p class="tips">Hasil terbaik: satu karakter, tinta gelap, kertas putih, cahaya merata.</p>
+      </div>
+
+      <div class="isi-tab" id="tab-tulis">
+        <div class="kanvas-bungkus">
+          <canvas id="kanvas" width="320" height="320"></canvas>
+          <span class="kanvas-petunjuk" id="petunjukKanvas">Tulis satu aksara di sini</span>
+        </div>
+        <div class="kanvas-aksi">
+          <label class="tebal">Tebal <input type="range" id="tebal" min="6" max="26" value="14"></label>
+          <button class="tombol garis kecil-t" id="hapusKanvas">Hapus</button>
+          <button class="tombol utama kecil-t" id="kirimKanvas">Kenali tulisan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kolom-hasil" id="kolomHasil">
+      <div class="kosong" id="kosong">
+        <div class="kosong-aksara"><span>ꦲ</span><span>ᬳ</span><span>ᮠ</span></div>
+        <p>Hasil prediksi akan muncul di sini.</p>
+      </div>
+      <div class="proses" id="proses" hidden>
+        <div class="pindai-bingkai"><img id="pratinjau" alt=""><i class="pindai-garis"></i><i class="pindai-grid"></i></div>
+        <p class="proses-teks">Membaca goresan<span class="titik"><i>.</i><i>.</i><i>.</i></span></p>
+      </div>
+      <div id="hasil"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ performa ============ -->
+<section class="bagian gelap" id="performa">
+  <div class="kepala-bagian ungkap">
+    <p class="kecil">02 &middot; Performa</p>
+    <h2>Dua model, satu tugas</h2>
+    <p class="lead">Custom CNN dilatih dari nol, MobileNetV2 memakai bobot ImageNet lalu di-fine-tune.
+      Keduanya diuji pada 1.680 gambar yang belum pernah dilihat.</p>
+  </div>
+
+  
+  <div class="grid-model">
+    
+    <article class="kartu-model ungkap" style="--d:0.0s">
+      <header><span class="titik-warna w0"></span><h3>Custom CNN</h3></header>
+      <div class="angka-besar"><span class="hitung" data-nilai="98.75" data-desimal="2">0</span><small>%</small></div>
+      <p class="label-angka">akurasi pada data uji</p>
+      <dl>
+        <div><dt>F1-score</dt><dd class="hitung" data-nilai="0.9882577941038692" data-desimal="3">0</dd></div>
+        <div><dt>Parameter</dt><dd class="hitung" data-nilai="651108" data-desimal="0">0</dd></div>
+        <div><dt>Prediksi</dt><dd><span class="hitung" data-nilai="8.35" data-desimal="1">0</span> ms</dd></div>
+      </dl>
+    </article>
+    
+    <article class="kartu-model ungkap" style="--d:0.15s">
+      <header><span class="titik-warna w1"></span><h3>MobileNetV2 (Transfer Learning)</h3></header>
+      <div class="angka-besar"><span class="hitung" data-nilai="98.57142857142858" data-desimal="2">0</span><small>%</small></div>
+      <p class="label-angka">akurasi pada data uji</p>
+      <dl>
+        <div><dt>F1-score</dt><dd class="hitung" data-nilai="0.9862700484771088" data-desimal="3">0</dd></div>
+        <div><dt>Parameter</dt><dd class="hitung" data-nilai="2586948" data-desimal="0">0</dd></div>
+        <div><dt>Prediksi</dt><dd><span class="hitung" data-nilai="21.14" data-desimal="1">0</span> ms</dd></div>
+      </dl>
+    </article>
+    
+  </div>
+
+  <div class="banding ungkap">
+    <div class="banding-legenda">
+      <span><i class="titik-warna w0"></i>Custom CNN</span><span><i class="titik-warna w1"></i>MobileNetV2</span>
+    </div>
+    
+    <div class="banding-grup">
+      <p>Accuracy</p>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w0" style="--w:98.75%; --d:0.0s"></i></div>
+        <span>0,988</span>
+      </div>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w1" style="--w:98.57%; --d:0.15s"></i></div>
+        <span>0,986</span>
+      </div>
+      
+    </div>
+    
+    <div class="banding-grup">
+      <p>Precision</p>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w0" style="--w:98.86%; --d:0.0s"></i></div>
+        <span>0,989</span>
+      </div>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w1" style="--w:98.6%; --d:0.15s"></i></div>
+        <span>0,986</span>
+      </div>
+      
+    </div>
+    
+    <div class="banding-grup">
+      <p>Recall</p>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w0" style="--w:98.83%; --d:0.0s"></i></div>
+        <span>0,988</span>
+      </div>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w1" style="--w:98.67%; --d:0.15s"></i></div>
+        <span>0,987</span>
+      </div>
+      
+    </div>
+    
+    <div class="banding-grup">
+      <p>F1-score</p>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w0" style="--w:98.83%; --d:0.0s"></i></div>
+        <span>0,988</span>
+      </div>
+      
+      <div class="banding-baris">
+        <div class="jalur"><i class="isi w1" style="--w:98.63%; --d:0.15s"></i></div>
+        <span>0,986</span>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+
+  
+  <div class="grid-data ungkap">
+    <div><span class="hitung" data-nilai="11200" data-desimal="0">0</span><p>gambar dipakai</p></div>
+    <div><span class="hitung" data-nilai="4" data-desimal="0">0</span><p>jenis aksara</p></div>
+    <div><span class="hitung" data-nilai="7840" data-desimal="0">0</span><p>data latih</p></div>
+    <div><span class="hitung" data-nilai="1680" data-desimal="0">0</span><p>data validasi</p></div>
+  </div>
+  
+
+  <div class="galeri ungkap">
+    <div class="galeri-tab">
+      
+      <button class="aktif" data-galeri="cnn">Custom CNN</button>
+      
+      <button class="" data-galeri="mobilenetv2">MobileNetV2 (Transfer Learning)</button>
+      
+    </div>
+    
+    <div class="galeri-isi aktif" id="galeri-cnn">
+      
+      <figure><img loading="lazy" src="reports/cnn_training_curve.png" alt="Kurva training"><figcaption>Kurva training</figcaption></figure>
+      
+      <figure><img loading="lazy" src="reports/cnn_confusion_matrix.png" alt="Confusion matrix"><figcaption>Confusion matrix</figcaption></figure>
+      
+      <figure><img loading="lazy" src="reports/cnn_gradcam_samples.png" alt="Contoh Grad-CAM"><figcaption>Contoh Grad-CAM</figcaption></figure>
+      
+    </div>
+    
+    <div class="galeri-isi " id="galeri-mobilenetv2">
+      
+      <figure><img loading="lazy" src="reports/mobilenetv2_training_curve.png" alt="Kurva training"><figcaption>Kurva training</figcaption></figure>
+      
+      <figure><img loading="lazy" src="reports/mobilenetv2_confusion_matrix.png" alt="Confusion matrix"><figcaption>Confusion matrix</figcaption></figure>
+      
+      <figure><img loading="lazy" src="reports/mobilenetv2_gradcam_samples.png" alt="Contoh Grad-CAM"><figcaption>Contoh Grad-CAM</figcaption></figure>
+      
+    </div>
+    
+  </div>
+</section>
+
+<!-- ============ aksara ============ -->
+<section class="bagian" id="aksara">
+  <div class="kepala-bagian ungkap">
+    <p class="kecil">03 &middot; Aksara</p>
+    <h2>Empat aksara yang dikenali</h2>
+  </div>
+  <div class="grid-aksara">
+    
+    <article class="kartu-aksara ungkap" style="--d:0.0s">
+      <div class="kartu-aksara-contoh aks">ᬅᬓ᭄ᬱᬭ</div>
+      <h3>Aksara Bali</h3>
+      <p class="daerah">Bali</p>
+      <p>Turunan aksara Kawi. Masih dipakai pada papan nama, lontar, dan upacara adat di Bali.</p>
+    </article>
+    
+    <article class="kartu-aksara ungkap" style="--d:0.1s">
+      <div class="kartu-aksara-contoh aks">Mbojo</div>
+      <h3>Aksara Bima</h3>
+      <p class="daerah">Nusa Tenggara Barat</p>
+      <p>Disebut juga aksara Mbojo, ditemukan pada naskah-naskah Kesultanan Bima.</p>
+    </article>
+    
+    <article class="kartu-aksara ungkap" style="--d:0.2s">
+      <div class="kartu-aksara-contoh aks">ꦲꦏ꧀ꦱꦫ</div>
+      <h3>Aksara Jawa</h3>
+      <p class="daerah">Jawa Tengah, DIY, Jawa Timur</p>
+      <p>Dikenal sebagai Hanacaraka, terdiri dari 20 aksara dasar dan berkembang dari aksara Kawi.</p>
+    </article>
+    
+    <article class="kartu-aksara ungkap" style="--d:0.30000000000000004s">
+      <div class="kartu-aksara-contoh aks">ᮃᮊ᮪ᮞᮛ</div>
+      <h3>Aksara Sunda</h3>
+      <p class="daerah">Jawa Barat dan Banten</p>
+      <p>Aksara Sunda Baku dipakai kembali untuk menulis bahasa Sunda modern.</p>
+    </article>
+    
+  </div>
+</section>
+
+<!-- ============ tentang ============ -->
+<section class="bagian" id="tentang">
+  <div class="tentang ungkap">
+    <div>
+      <p class="kecil">04 &middot; Tentang</p>
+      <h2>Cara kerja singkat</h2>
+    </div>
+    <ol class="alur">
+      <li><b>Praproses</b> Gambar dibuat persegi dengan latar putih lalu diubah ke 128 &times; 128 piksel.</li>
+      <li><b>Prediksi</b> Model menghitung peluang untuk tiap jenis aksara, peluang tertinggi menjadi tebakan.</li>
+      <li><b>Penjelasan</b> Grad-CAM menyorot bagian goresan yang paling memengaruhi keputusan model.</li>
+      <li><b>Batasan</b> Model hanya mengenal empat aksara, jadi gambar lain tetap dipaksa masuk ke salah satunya.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="kaki">
+  <p>AksaraScan &middot; Nurul Istiqomah &middot; Machine Learning 2026 &middot; model berjalan langsung di browser dengan TensorFlow.js</p>
+  <p>Dataset: <a href="https://data.mendeley.com/datasets/vfj32bpjsf/2" target="_blank" rel="noopener">Indonesian Local Script Characters</a> (CC BY 4.0)</p>
+</footer>
+
+<template id="tplHasil">
+  <article class="kartu-hasil">
+    <header class="kh-kepala"><span class="kh-model"></span><span class="kh-ms"></span></header>
+    <div class="kh-utama">
+      <div class="cincin">
+        <svg viewBox="0 0 120 120"><circle class="cincin-latar" cx="60" cy="60" r="52"/><circle class="cincin-isi" cx="60" cy="60" r="52"/></svg>
+        <div class="cincin-teks"><b><span class="kh-persen">0</span><i class="persen">%</i></b><small>yakin</small></div>
+      </div>
+      <div class="kh-identitas">
+        <div class="kh-contoh aks"></div>
+        <h3 class="kh-nama"></h3>
+        <p class="kh-daerah"></p>
+      </div>
+    </div>
+    <p class="kh-ket"></p>
+    <div class="kh-peluang"></div>
+    <div class="banding-cam" hidden>
+      <p class="kh-sub">Geser untuk membandingkan gambar asli dengan Grad-CAM</p>
+      <div class="cam-bingkai">
+        <img class="cam-asli" alt="Gambar masukan">
+        <div class="cam-lapis"><img class="cam-panas" alt="Grad-CAM"></div>
+        <div class="cam-pegangan"><span></span></div>
+        <input type="range" min="0" max="100" value="50" class="cam-geser" aria-label="Geser perbandingan">
+      </div>
+    </div>
+    <p class="kh-sub cam-kosong" hidden>Grad-CAM tidak menemukan area menonjol untuk gambar ini.</p>
+  </article>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
