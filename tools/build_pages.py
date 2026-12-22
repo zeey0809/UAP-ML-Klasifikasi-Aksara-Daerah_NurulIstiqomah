@@ -89,6 +89,7 @@ def main():
     html = html.replace('<script src="app.js"></script>',
         '<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>\n'
         '<script src="data.js"></script>\n<script src="app.js"></script>')
+    assert "tf.min.js" in html and "efek.js" in html
     html = html.replace("Machine Learning 2026</p>",
                         "Machine Learning 2026 &middot; model berjalan langsung di browser dengan TensorFlow.js</p>")
     (DOCS / "index.html").write_text(html, encoding="utf-8")
@@ -106,6 +107,7 @@ def main():
     with open(DOCS / "style.css", "a", encoding="utf-8") as f:
         f.write((ROOT / "web_tfjs" / "tambahan.css").read_text(encoding="utf-8"))
     shutil.copy(ROOT / "web_tfjs" / "app.js", DOCS / "app.js")
+    shutil.copy(ROOT / "static" / "efek.js", DOCS / "efek.js")
     (DOCS / ".nojekyll").write_text("")
     print("Selesai ->", DOCS)
 

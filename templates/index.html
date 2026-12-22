@@ -23,23 +23,54 @@
 </nav>
 
 <!-- ============ hero ============ -->
+<div class="progres-gulir" id="progresGulir"></div>
 <header class="hero" id="atas">
+  <div class="hero-pola" aria-hidden="true"></div>
+  <div class="hero-cahaya" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sorot-kursor" aria-hidden="true"></div>
   <div class="latar-aksara" id="latarAksara" aria-hidden="true"></div>
-  <div class="hero-isi">
-    <p class="kecil muncul" style="--d:.1s">Proyek Akhir Machine Learning &middot; Tema Budaya</p>
-    <h1 class="judul-hero" id="judulHero">AksaraScan</h1>
-    <p class="hero-sub muncul" style="--d:.9s">Unggah atau tulis sendiri satu karakter aksara daerah,
-      lalu lihat bagaimana model deep learning menebak jenisnya, lengkap dengan bagian goresan yang ia perhatikan.</p>
-    <div class="hero-tombol muncul" style="--d:1.1s">
-      <a href="#coba" class="tombol utama">Mulai mengenali</a>
-      <a href="#performa" class="tombol garis">Lihat performa model</a>
+  <div class="hero-grid">
+    <div class="hero-isi">
+      <p class="kecil muncul" style="--d:.1s"><span class="titik-hidup"></span>Proyek Akhir Machine Learning &middot; Tema Budaya</p>
+      <h1 class="judul-hero" id="judulHero">AksaraScan</h1>
+      <p class="hero-sub muncul" style="--d:.9s">Unggah atau tulis sendiri satu karakter aksara daerah,
+        lalu lihat bagaimana model deep learning menebak jenisnya, lengkap dengan bagian goresan yang ia perhatikan.</p>
+      <div class="hero-tombol muncul" style="--d:1.1s">
+        <a href="#coba" class="tombol utama">Mulai mengenali <span class="panah">&rarr;</span></a>
+        <a href="#performa" class="tombol garis">Lihat performa model</a>
+      </div>
+      <div class="hero-chip muncul" style="--d:1.3s">
+        {% for a in daftar_aksara %}<span class="chip c{{ loop.index0 }}"><b class="aks">{{ a.contoh }}</b>{{ a.nama }}</span>{% endfor %}
+      </div>
     </div>
-    <div class="hero-chip muncul" style="--d:1.3s">
-      {% for a in daftar_aksara %}<span class="chip"><b class="aks">{{ a.contoh }}</b>{{ a.nama }}</span>{% endfor %}
+    <div class="hero-pamer muncul" style="--d:.5s" data-miring>
+      <svg class="cincin-ornamen" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><path id="jalurLingkar" d="M200,200 m-168,0 a168,168 0 1,1 336,0 a168,168 0 1,1 -336,0"/></defs>
+        <circle cx="200" cy="200" r="190" class="orn-garis"/>
+        <circle cx="200" cy="200" r="146" class="orn-garis putus"/>
+        <text class="orn-teks"><textPath href="#jalurLingkar">ꦲꦤꦕꦫꦏ ✦ ᬳᬦᬘᬭᬓ ✦ ᮠᮔᮎᮛᮊ ✦ ꦢꦠꦱꦮꦭ ✦ ᬤᬢᬲᬯᬮ ✦ ᮓᮒᮞᮝᮜ ✦</textPath></text>
+      </svg>
+      <div class="pamer-kartu" id="pamer">
+        <div class="pamer-atas"><span><i class="titik-hidup"></i>Pratinjau</span><span id="pamerModel">Custom CNN</span></div>
+        <div class="pamer-kanvas"><div class="pamer-aksara aks" id="pamerAksara">ꦲꦏ꧀ꦱꦫ</div><i class="pamer-pindai"></i></div>
+        <div class="pamer-label"><span id="pamerNama">Aksara Jawa</span><b id="pamerPersen">0%</b></div>
+        <div class="pamer-bar"><i id="pamerBar"></i></div>
+      </div>
+      {% if perbandingan %}
+      <span class="lencana l1"><b>{{ "%.2f"|format(perbandingan[0].akurasi * 100) | replace(".", ",") }}%</b> {{ perbandingan[0].nama }}</span>
+      {% if perbandingan|length > 1 %}<span class="lencana l2"><b>{{ "%.2f"|format(perbandingan[1].akurasi * 100) | replace(".", ",") }}%</b> {{ perbandingan[1].nama }}</span>{% endif %}
+      {% endif %}
+      <span class="lencana l3"><b>XAI</b> Grad-CAM</span>
     </div>
   </div>
   <a href="#coba" class="gulir" aria-label="Gulir ke bawah"><span></span></a>
 </header>
+
+<div class="pita" aria-hidden="true">
+  <div class="pita-jalan">
+    {% for _ in range(2) %}{% for a in daftar_aksara %}<span><b class="aks">{{ a.contoh }}</b>{{ a.nama }}<i>✦</i></span>{% endfor %}<span><b>CNN</b>vs MobileNetV2<i>✦</i></span><span><b>XAI</b>Grad-CAM<i>✦</i></span>{% endfor %}
+  </div>
+</div>
 
 <main>
 <!-- ============ coba ============ -->
@@ -113,7 +144,7 @@
   {% if perbandingan %}
   <div class="grid-model">
     {% for m in perbandingan %}
-    <article class="kartu-model ungkap" style="--d:{{ loop.index0 * 0.15 }}s">
+    <article class="kartu-model ungkap" data-miring style="--d:{{ loop.index0 * 0.15 }}s">
       <header><span class="titik-warna w{{ loop.index0 }}"></span><h3>{{ m.nama_lengkap }}</h3></header>
       <div class="angka-besar"><span class="hitung" data-nilai="{{ m.akurasi * 100 }}" data-desimal="2">0</span><small>%</small></div>
       <p class="label-angka">akurasi pada data uji</p>
@@ -177,7 +208,7 @@
   </div>
   <div class="grid-aksara">
     {% for a in daftar_aksara %}
-    <article class="kartu-aksara ungkap" style="--d:{{ loop.index0 * 0.1 }}s">
+    <article class="kartu-aksara ungkap c{{ loop.index0 }}" data-miring style="--d:{{ loop.index0 * 0.1 }}s">
       <div class="kartu-aksara-contoh aks">{{ a.contoh }}</div>
       <h3>{{ a.nama }}</h3>
       <p class="daerah">{{ a.daerah }}</p>
@@ -239,5 +270,6 @@
 </template>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='efek.js') }}"></script>
 </body>
 </html>
