@@ -59,10 +59,10 @@
 
   /* ---------- kartu pratinjau di hero: bergantian menampilkan aksara ---------- */
   const contoh = [
-    { aks: "ꦲꦏ꧀ꦱꦫ", nama: "Aksara Jawa", p: 97.8, model: "Custom CNN" },
-    { aks: "ᬅᬓ᭄ᬱᬭ", nama: "Aksara Bali", p: 94.6, model: "MobileNetV2" },
-    { aks: "ᮃᮊ᮪ᮞᮛ", nama: "Aksara Sunda", p: 99.1, model: "Custom CNN" },
-    { aks: "Mbojo", nama: "Aksara Bima", p: 99.6, model: "MobileNetV2" },
+    { kunci: "jawa", aks: "ꦲꦏ꧀ꦱꦫ", nama: "Aksara Jawa", p: 97.8, model: "Custom CNN" },
+    { kunci: "bali", aks: "ᬅᬓ᭄ᬱᬭ", nama: "Aksara Bali", p: 94.6, model: "MobileNetV2" },
+    { kunci: "sunda", aks: "ᮃᮊ᮪ᮞᮛ", nama: "Aksara Sunda", p: 99.1, model: "Custom CNN" },
+    { kunci: "bima", aks: "Mbojo", nama: "Aksara Bima", p: 99.6, model: "MobileNetV2" },
   ];
   const elAks = $("#pamerAksara"), elNama = $("#pamerNama"), elPersen = $("#pamerPersen");
   const elBar = $("#pamerBar"), elModel = $("#pamerModel"), kanvas = $(".pamer-kanvas");
@@ -80,16 +80,22 @@
   };
   const tampil = () => {
     const c = contoh[ke % contoh.length];
-    elAks.textContent = c.aks;
     elNama.textContent = c.nama;
     elModel.textContent = c.model;
-    elAks.classList.remove("tulis"); kanvas.classList.remove("pindai");
-    void elAks.offsetWidth;                         // mulai ulang animasi
-    elAks.classList.add("tulis"); kanvas.classList.add("pindai");
+    kanvas.classList.remove("pindai");
+    if (window.tulisAksara && window.AKSARA_JALUR) {
+      // aksara ditorehkan goresan demi goresan (lihat efek2.js)
+      window.tulisAksara(elAks, c.kunci, { durasi: 1500, warna: "#0B1A3A" });
+    } else {
+      elAks.textContent = c.aks;
+      elAks.classList.remove("tulis"); void elAks.offsetWidth; elAks.classList.add("tulis");
+    }
+    void kanvas.offsetWidth;                         // mulai ulang animasi pindai
+    kanvas.classList.add("pindai");
     elBar.style.width = "0%";
     setTimeout(() => { elBar.style.width = c.p + "%"; hitung(c.p); }, 350);
     ke++;
   };
   setTimeout(tampil, 900);
-  if (!kurangiGerak) setInterval(tampil, 3200);
+  if (!kurangiGerak) setInterval(tampil, 3600);
 })();

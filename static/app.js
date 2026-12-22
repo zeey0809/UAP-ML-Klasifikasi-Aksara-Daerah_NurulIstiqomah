@@ -169,7 +169,9 @@
     berkasTerakhir = berkas;
     kosong.hidden = true;
     wadah.innerHTML = "";
-    $("#pratinjau").src = URL.createObjectURL(berkas);
+    const urlGambar = URL.createObjectURL(berkas);
+    $("#pratinjau").src = urlGambar;
+    $("#alir")?.style.setProperty("--gambar", `url("${urlGambar}")`);
     proses.hidden = false;
     if (innerWidth < 900) $("#kolomHasil").scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -180,8 +182,8 @@
     try {
       const res = await fetch("/api/predict", { method: "POST", body: data });
       const json = await res.json();
-      // biarkan animasi pindai terlihat minimal sekitar 0,9 detik
-      await new Promise((r) => setTimeout(r, Math.max(0, 900 - (performance.now() - mulai))));
+      // biarkan animasi lapisan CNN terlihat minimal sekitar 1,8 detik
+      await new Promise((r) => setTimeout(r, Math.max(0, 1800 - (performance.now() - mulai))));
       proses.hidden = true;
       if (!res.ok) throw new Error(json.error || "Terjadi kesalahan.");
       tampilkan(json);
@@ -206,6 +208,7 @@
       const jeda = k * 0.18;
       kartu.style.setProperty("--d", jeda + "s");
       $(".kh-model", kartu).textContent = h.model;
+      $(".kh-model-b", kartu).textContent = h.model.split(" (")[0];
       $(".kh-ms", kartu).textContent = h.ms + " ms";
       $(".kh-contoh", kartu).textContent = h.contoh;
       $(".kh-daerah", kartu).textContent = h.daerah;
@@ -231,18 +234,6 @@
         const bingkai = $(".cam-bingkai", cam), geser = $(".cam-geser", cam);
         const atur = (v) => bingkai.style.setProperty("--pos", v + "%");
         geser.addEventListener("input", () => atur(geser.value));
-        // sapuan otomatis sekali supaya pengguna tahu bisa digeser
-        if (!kurangiGerak) {
-          const t0 = performance.now() + (jeda + 1.2) * 1000;
-          const sapu = (t) => {
-            const p = (t - t0) / 1800;
-            if (p < 0) return requestAnimationFrame(sapu);
-            const v = p >= 1 ? 50 : 50 + Math.sin(p * Math.PI * 2) * 40;
-            atur(v); geser.value = v;
-            if (p < 1) requestAnimationFrame(sapu);
-          };
-          requestAnimationFrame(sapu);
-        }
       } else {
         $(".cam-kosong", kartu).hidden = false;
       }
@@ -255,5 +246,6 @@
       setTimeout(() => (isi.style.strokeDashoffset = lingkar * (1 - h.yakin)), (jeda + 0.15) * 1000);
       setTimeout(() => hitungNaik($(".kh-persen", kartu), h.yakin * 100, 1, 1400), (jeda + 0.2) * 1000);
     });
+    document.dispatchEvent(new CustomEvent("hasil-tampil", { detail: { hasil: json.hasil, kartu: $$(".kartu-hasil", wadah) } }));
   }
 })();

@@ -8,8 +8,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Javanese&family=Noto+Sans+Balinese&family=Noto+Sans+Sundanese&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='efek2.css') }}">
 </head>
-<body>
+<body class="intro-jalan">
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-panel atas"></div><div class="intro-panel bawah"></div>
+  <div class="intro-isi">
+    <div class="intro-aksara" id="introAksara"></div>
+    <p class="intro-nama">AksaraScan</p>
+    <p class="intro-sub">ha &middot; na &middot; ca &middot; ra &middot; ka</p>
+  </div>
+  <button class="intro-lewati" id="introLewati" type="button">Lewati</button>
+</div>
+<canvas class="jejak-tinta" id="jejakTinta" aria-hidden="true"></canvas>
 
 <!-- ============ navigasi ============ -->
 <nav class="nav" id="nav">
@@ -25,6 +36,7 @@
 <!-- ============ hero ============ -->
 <div class="progres-gulir" id="progresGulir"></div>
 <header class="hero" id="atas">
+  <canvas class="jaringan" id="jaringan" aria-hidden="true"></canvas>
   <div class="hero-pola" aria-hidden="true"></div>
   <div class="hero-cahaya" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="sorot-kursor" aria-hidden="true"></div>
@@ -124,8 +136,20 @@
         <p>Hasil prediksi akan muncul di sini.</p>
       </div>
       <div class="proses" id="proses" hidden>
-        <div class="pindai-bingkai"><img id="pratinjau" alt=""><i class="pindai-garis"></i><i class="pindai-grid"></i></div>
-        <p class="proses-teks">Membaca goresan<span class="titik"><i>.</i><i>.</i><i>.</i></span></p>
+        <div class="alir" id="alir">
+          <div class="alir-input">
+            <div class="pindai-bingkai"><img id="pratinjau" alt=""><i class="pindai-garis"></i><i class="pindai-grid"></i></div>
+            <span>Input 128&times;128</span>
+          </div>
+          <div class="alir-lapis">
+            <div class="lapis" style="--n:0"><div class="peta besar"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i></div><span>Konvolusi</span></div>
+            <div class="lapis" style="--n:1"><div class="peta sedang"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></div><span>Pooling</span></div>
+            <div class="lapis" style="--n:2"><div class="peta kecil"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i></div><span>Konvolusi</span></div>
+            <div class="lapis" style="--n:3"><div class="neuron"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i></div><span>Dense</span></div>
+            <div class="lapis" style="--n:4"><div class="keluaran"><b style="--k:0">Bali</b><b style="--k:1">Bima</b><b style="--k:2">Jawa</b><b style="--k:3">Sunda</b></div><span>Softmax</span></div>
+          </div>
+        </div>
+        <p class="proses-teks">Model sedang membaca goresan<span class="titik"><i>.</i><i>.</i><i>.</i></span></p>
       </div>
       <div id="hasil"></div>
     </div>
@@ -220,16 +244,38 @@
 
 <!-- ============ tentang ============ -->
 <section class="bagian" id="tentang">
-  <div class="tentang ungkap">
-    <div>
-      <p class="kecil">04 &middot; Tentang</p>
-      <h2>Cara kerja singkat</h2>
+  <div class="kepala-bagian ungkap">
+    <p class="kecil">04 &middot; Tentang</p>
+    <h2>Cara kerja singkat</h2>
+  </div>
+  <div class="cerita">
+    <div class="cerita-visual">
+      <div class="layar" id="layarCerita" data-tahap="1">
+        <div class="vis v1">
+          <div class="v-kotak"><div class="v-aksara aks">ꦲ</div><div class="v-grid"></div></div>
+          <span class="v-ukuran">128 &times; 128 piksel</span>
+        </div>
+        <div class="vis v2">
+          <div class="v-kecil aks">ꦲ</div>
+          <div class="v-bar"><p><span>Jawa</span><i style="--w:96%"></i></p><p><span>Bali</span><i style="--w:3%"></i></p><p><span>Sunda</span><i style="--w:1%"></i></p><p><span>Bima</span><i style="--w:0%"></i></p></div>
+        </div>
+        <div class="vis v3">
+          <div class="v-kotak"><div class="v-aksara aks">ꦲ</div><i class="panas p1"></i><i class="panas p2"></i><i class="panas p3"></i></div>
+          <span class="v-ukuran">Grad-CAM menyorot goresan penting</span>
+        </div>
+        <div class="vis v4">
+          <svg viewBox="0 0 80 80" class="v-wajah"><circle cx="40" cy="40" r="30"/><circle cx="30" cy="34" r="3.5" class="isi"/><circle cx="50" cy="34" r="3.5" class="isi"/><path d="M28 50 q12 10 24 0"/></svg>
+          <div class="v-panah">&rarr;</div>
+          <div class="v-pilihan"><b>Bali</b><b>Bima</b><b class="dipaksa">Jawa?</b><b>Sunda</b></div>
+        </div>
+      </div>
+      <div class="layar-titik"><i data-ke="1"></i><i data-ke="2"></i><i data-ke="3"></i><i data-ke="4"></i></div>
     </div>
-    <ol class="alur">
-      <li><b>Praproses</b> Gambar dibuat persegi dengan latar putih lalu diubah ke 128 &times; 128 piksel.</li>
-      <li><b>Prediksi</b> Model menghitung peluang untuk tiap jenis aksara, peluang tertinggi menjadi tebakan.</li>
-      <li><b>Penjelasan</b> Grad-CAM menyorot bagian goresan yang paling memengaruhi keputusan model.</li>
-      <li><b>Batasan</b> Model hanya mengenal empat aksara, jadi gambar lain tetap dipaksa masuk ke salah satunya.</li>
+    <ol class="cerita-langkah">
+      <li data-tahap="1"><span class="no">01</span><b>Praproses</b><p>Gambar dibuat persegi dengan latar putih, lalu diubah ke 128 &times; 128 piksel. Cara yang sama dipakai saat training, sehingga model melihat gambar dalam bentuk yang ia kenal.</p></li>
+      <li data-tahap="2"><span class="no">02</span><b>Prediksi</b><p>Model menghitung peluang untuk tiap jenis aksara. Peluang tertinggi menjadi tebakan, dan angka itulah yang tampil sebagai tingkat keyakinan.</p></li>
+      <li data-tahap="3"><span class="no">03</span><b>Penjelasan</b><p>Grad-CAM menghitung seberapa besar tiap bagian gambar memengaruhi skor kelas, lalu menyorotnya sebagai peta panas. Merah berarti paling berpengaruh.</p></li>
+      <li data-tahap="4"><span class="no">04</span><b>Batasan</b><p>Model hanya mengenal empat aksara. Gambar lain, misalnya foto wajah, tetap akan dipaksa masuk ke salah satu kelas, karena itu web memberi peringatan.</p></li>
     </ol>
   </div>
 </section>
@@ -242,34 +288,45 @@
 
 <template id="tplHasil">
   <article class="kartu-hasil">
-    <header class="kh-kepala"><span class="kh-model"></span><span class="kh-ms"></span></header>
-    <div class="kh-utama">
-      <div class="cincin">
-        <svg viewBox="0 0 120 120"><circle class="cincin-latar" cx="60" cy="60" r="52"/><circle class="cincin-isi" cx="60" cy="60" r="52"/></svg>
-        <div class="cincin-teks"><b><span class="kh-persen">0</span><i class="persen">%</i></b><small>yakin</small></div>
+    <div class="kh-dalam">
+      <div class="kh-muka depan">
+        <header class="kh-kepala"><span class="kh-model"></span><span class="kh-ms"></span></header>
+        <div class="kh-utama">
+          <div class="cincin">
+            <svg viewBox="0 0 120 120"><circle class="cincin-latar" cx="60" cy="60" r="52"/><circle class="cincin-isi" cx="60" cy="60" r="52"/></svg>
+            <div class="cincin-teks"><b><span class="kh-persen">0</span><i class="persen">%</i></b><small>yakin</small></div>
+          </div>
+          <div class="kh-identitas">
+            <div class="kh-contoh aks"></div>
+            <h3 class="kh-nama"></h3>
+            <p class="kh-daerah"></p>
+          </div>
+        </div>
+        <p class="kh-ket"></p>
+        <div class="kh-peluang"></div>
+        <button class="kh-balik" type="button">Lihat Grad-CAM <span>&#8635;</span></button>
       </div>
-      <div class="kh-identitas">
-        <div class="kh-contoh aks"></div>
-        <h3 class="kh-nama"></h3>
-        <p class="kh-daerah"></p>
+      <div class="kh-muka belakang">
+        <header class="kh-kepala"><span>Grad-CAM &middot; Explainable AI</span><span class="kh-model-b"></span></header>
+        <div class="banding-cam" hidden>
+          <p class="kh-sub">Geser untuk membandingkan gambar asli dengan Grad-CAM. Warna merah menandai bagian yang paling memengaruhi keputusan model.</p>
+          <div class="cam-bingkai">
+            <img class="cam-asli" alt="Gambar masukan">
+            <div class="cam-lapis"><img class="cam-panas" alt="Grad-CAM"></div>
+            <div class="cam-pegangan"><span></span></div>
+            <input type="range" min="0" max="100" value="50" class="cam-geser" aria-label="Geser perbandingan">
+          </div>
+        </div>
+        <p class="kh-sub cam-kosong" hidden>Grad-CAM tidak menemukan area menonjol untuk gambar ini.</p>
+        <button class="kh-balik" type="button">Kembali ke hasil <span>&#8635;</span></button>
       </div>
     </div>
-    <p class="kh-ket"></p>
-    <div class="kh-peluang"></div>
-    <div class="banding-cam" hidden>
-      <p class="kh-sub">Geser untuk membandingkan gambar asli dengan Grad-CAM</p>
-      <div class="cam-bingkai">
-        <img class="cam-asli" alt="Gambar masukan">
-        <div class="cam-lapis"><img class="cam-panas" alt="Grad-CAM"></div>
-        <div class="cam-pegangan"><span></span></div>
-        <input type="range" min="0" max="100" value="50" class="cam-geser" aria-label="Geser perbandingan">
-      </div>
-    </div>
-    <p class="kh-sub cam-kosong" hidden>Grad-CAM tidak menemukan area menonjol untuk gambar ini.</p>
   </article>
 </template>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='jalur.js') }}"></script>
 <script src="{{ url_for('static', filename='efek.js') }}"></script>
+<script src="{{ url_for('static', filename='efek2.js') }}"></script>
 </body>
 </html>
